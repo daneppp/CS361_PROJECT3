@@ -5,12 +5,22 @@ which the customer tried to spend more money than is in that customer's account.
 case of an overdraft, do not update the account balance, and instead insert a record of the
 attempt along with the value of the account balance at the time of the attempt.
 */
+DROP TRIGGER IF EXISTS UpdateAccountOrOverdraft
+DELIMITER //
+CREATE TRIGGER UpdateAccountOrOverdraft 
+
+DELIMITER ; 
 
 
 /*
 2. (5 pts) Create a view called SuccessfulTransaction that only shows transactions that
 were not overdraft attempts.
 */
+DROP VIEW IF EXISTS SuccessfulTransaction
+DELIMITER // 
+CREATE VIEW SuccessfulTransaction
+
+DELIMITER ;
 
 /*
 3. (20 pts) Write a stored procedure called compound_interest that can be called daily to
@@ -25,6 +35,11 @@ account until the bank pays that amount in the form of a transaction.)
 c. (You can assume this stored procedure will be called daily. You do not have to
 worry about making it be called daily.)
 */
+DROP PROCEDURE IF EXISTS compound_interest
+DELIMITER //
+CREATE PROCEDURE compound_interest 
+
+DELIMITER ;
 
 
 /*
@@ -34,3 +49,8 @@ for that month. These transactions should have the description "INTEREST CREDIT"
 stored procedure should also then set the accrued interest amount for each savings
 account back to zero, starting over for the next month.
 */
+DROP PROCEDURE IF EXISTS pay_accrued_interest
+DELIMITER //
+CREATE PROCEDURE pay_accrued_interest 
+
+DELIMITER ;
