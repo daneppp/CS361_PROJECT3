@@ -1,3 +1,5 @@
-# ignore your login 
-
-LoginDP.java
+# ignore individual logins and generic class files on build
+PartB/src/LoginDP.java
+# PartB/src/LoginAM.java
+bin/
+*.class
