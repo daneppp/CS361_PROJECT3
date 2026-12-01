@@ -1,0 +1,36 @@
+/*
+1. (10 pts) Write a trigger called UpdateAccountOrOverdraft to update an account's
+balance when a new transaction occurs, unless the transaction is an overdraft attempt in
+which the customer tried to spend more money than is in that customer's account. In the
+case of an overdraft, do not update the account balance, and instead insert a record of the
+attempt along with the value of the account balance at the time of the attempt.
+*/
+
+
+/*
+2. (5 pts) Create a view called SuccessfulTransaction that only shows transactions that
+were not overdraft attempts.
+*/
+
+/*
+3. (20 pts) Write a stored procedure called compound_interest that can be called daily to
+compute compounded interest for each savings account and add it to that savings
+account's accrued interest. Note the following:
+a. Even if the account’s balance stays the same, each day the interest amount should
+increase more than the day before (because the principal should include already
+accrued interest, as described above).
+b. New accounts (i.e., new in the past day) will not have any accrued interest yet.
+(The accrued interest table keeps track of a sum of interest earned for each savings
+account until the bank pays that amount in the form of a transaction.)
+c. (You can assume this stored procedure will be called daily. You do not have to
+worry about making it be called daily.)
+*/
+
+
+/*
+4. (15 pts) Write a stored procedure called pay_accrued_interest that can be called
+monthly to credit each savings account with the amount of that account's accrued interest
+for that month. These transactions should have the description "INTEREST CREDIT". The
+stored procedure should also then set the accrued interest amount for each savings
+account back to zero, starting over for the next month.
+*/
