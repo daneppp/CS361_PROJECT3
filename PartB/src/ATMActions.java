@@ -13,6 +13,7 @@ public class ATMActions {
 
     //private and final because we need to restrict access and want it to be a constant
     private final ATMDB db;
+    private int accountNum;
 
     //
     public ATMActions(ATMDB db) {
@@ -21,6 +22,18 @@ public class ATMActions {
     
     public boolean userAuthenticated(String accountNum, String pin) throws SQLException {
 
+        int number;
+        // Make sure the account num value is an int or valid
+        try {
+            number = Integer.parseInt(accountNum);
+        } catch (NumberFormatException e) {
+            return false;
+        }
+        // Check that the credentials are correct
+        if (db.authenticate(number, pin)) {
+            this.accountNum = number;
+            return true;
+        }
         return false;
     }
 
