@@ -12,6 +12,6 @@ Let me know the state of each part of your project. Is it completed and welltest
 Part A #1:
 Part A #2:
 Part A #3:
-Part A #4:
-Part B #5:
+Part A #4: Completed and successfully tested the pay_accrued_interest stored procedure. Interest transactions are created correctly, and accrued interest is reset to zero. Balance updates still need to be tested once the trigger is implemented.
+Part B #5: Configured and successfully tested the database connection. Implemented user authentication and verified that users can log in with valid account credentials.
 
