@@ -34,8 +34,17 @@ CREATE TRIGGER UpdateAccountOrOverdraft
     END //
 DELIMITER ; 
 
+-- successful withdrawal
 -- INSERT INTO AccountTransaction (acc_num, description, amount)
 -- VALUES (1, 'ATM WITHDRAWAL', -300.00);
+
+-- successful deposit
+-- INSERT INTO AccountTransaction (acc_num, description, amount)
+-- VALUES (1, 'ATM DEPOSIT', 3000.00);
+
+-- trigger the OverdraftAttempt, log it
+-- INSERT INTO AccountTransaction (acc_num, description, amount)
+-- VALUES (1, 'ATM WITHDRAWAL', -3000.00);
 
 
 /*
@@ -43,6 +52,7 @@ DELIMITER ;
 were not overdraft attempts.
 */
 DROP VIEW IF EXISTS SuccessfulTransaction;
+
 CREATE VIEW SuccessfulTransaction AS 
 SELECT transaction_id, acc_num, amount, transaction_timestamp, description
 FROM AccountTransaction
@@ -65,7 +75,8 @@ worry about making it be called daily.)
 */
 DROP PROCEDURE IF EXISTS compound_interest;
 DELIMITER //
-CREATE PROCEDURE compound_interest 
+CREATE PROCEDURE compound_interest()
+BEGIN 
 
 DELIMITER ;
 
@@ -79,7 +90,7 @@ account back to zero, starting over for the next month.
 */
 DROP PROCEDURE IF EXISTS pay_accrued_interest;
 DELIMITER //
-CREATE PROCEDURE pay_accrued_interest 
+CREATE PROCEDURE pay_accrued_interest
 BEGIN
 
     INSERT INTO AccountTransaction (acc_num, description, amount)
