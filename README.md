@@ -29,8 +29,9 @@ Part A #3: The procedure is completed and tested. The interest rates I checked m
 
 Part A #4: Completed and successfully tested the pay_accrued_interest stored procedure. Interest transactions are created correctly, and accrued interest is reset to zero. Balance updates still need to be tested once the trigger is implemented.
 
-Part B #5: Configured and successfully tested the database connection. Implemented user authentication and verified that users can log in with valid account credentials. The Balance Inquiry, Deposit, Cash Withdrawal, and Pin Change options have been implemented and tested. 
+Part B #5: Configured and successfully tested the database connection. Implemented user authentication and verified that users can log in with valid account credentials. The Balance Inquiry, MiniStatement, Deposit, Cash Withdrawal, and Pin Change options have been implemented and tested. 
 The balance inquiry shows the correct baalnce for the associated account number and pin.
+The mini statement shows the account's transaction from the last 30 days in a printed table.
 The deposit option successfully prompts a deposit amount to be entered, and reject 0 and negative values. 
 The cash withdrawal successfully prompts 6 different options to choose from like the handout requested. And it successfully withdraws the amount selected. 
 The pin change option rejects any pin changes where the new pin and confirm pin arent the same, as well as any pins that aren't length 4.
