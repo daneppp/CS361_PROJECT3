@@ -5,7 +5,7 @@ import java.sql.SQLException;
 
 /*
  * Contributors: Dane P and Alex M
- * Description:
+ * Description: Handles displaying the atm menu, withdrawal menu, login, and mini statement
  * Known Bugs: N/A
  */
 
