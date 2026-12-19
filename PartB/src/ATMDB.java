@@ -122,7 +122,8 @@ public class ATMDB implements AutoCloseable {
 
     /**
      * This method gets passed in an accountNum and a newPin. It grabs the cust_name row
-     * associated with the given 
+     * associated with the given accountNum and gets the cust_name associated with that
+     * given acc_num
      * @param accountNum
      * @param newPin
      * @return
