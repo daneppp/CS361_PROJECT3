@@ -70,9 +70,20 @@ public class ATMActions {
         return db.deposit(accountNum, amount);
     }
 
+    /**
+     * This method gets passed in an amount to be withdrawn.
+     * It checks that the amount isn't negative or 0.
+     * @param amount
+     * @return
+     * @throws SQLException
+     */
     public boolean cashWithdrawal(double amount ) throws SQLException {
+        
+        if (amount <= 0) {
+            return false;
+        }
 
-        return true;
+        return db.cashWithdrawal(accountNum, amount);
     }
 
     /**
