@@ -109,7 +109,7 @@ account back to zero, starting over for the next month.
 */
 DROP PROCEDURE IF EXISTS pay_accrued_interest;
 DELIMITER //
-CREATE PROCEDURE pay_accrued_interest
+CREATE PROCEDURE pay_accrued_interest()
 BEGIN
 
     INSERT INTO AccountTransaction (acc_num, description, amount)
