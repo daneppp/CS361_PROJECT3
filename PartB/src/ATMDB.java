@@ -240,4 +240,60 @@ public class ATMDB implements AutoCloseable {
 
         return transactions;
     }
+
+    /**
+     * This method is in charge of executing a cash withdrawal. The first query inserts a new
+     * transaction into the AccountTransaction using passed in accountNum and amount.
+     * Then it grabs the newly generated transaction_id for that transaction and 
+     * checks to see it isn't in the OverdraftAttempt table, and returns whether or not
+     * it was an overdraft
+     * @param accountNum
+     * @param amount
+     * @return
+     * @throws SQLException
+     */
+    public boolean cashWithdrawal(int accountNum, double amount) throws SQLException {
+        // Here we need a query that inserting a new transaction into the 
+        // AccountTransaction table where the description is withdrawl, and 
+        // acc_num and amount values are passed in.
+        String sql = "INSERT INTO AccountTransaction (acc_num, description, amount) " +
+                    "VALUES (?, 'ATM WITHDRAWAL', ?)";
+
+        PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+        // Set first parameter to accountNum
+        ps.setInt(1, accountNum);
+        // Set second parameter to -amount because we are taking money out
+        ps.setDouble(2, -amount);
+
+        ps.executeUpdate();
+
+        // Retrieve the generated transaction id
+        ResultSet rs = ps.getGeneratedKeys();
+
+        rs.next();
+        // Save the generated transaction id into int
+        int transactionId = rs.getInt(1);
+
+        rs.close();
+        ps.close();
+
+        // Create query that checks if the transaction id was an overdraft attempt
+        String overdraftSql = "SELECT * FROM OverdraftAttempt WHERE transaction_id = ?";
+
+        PreparedStatement overdraftPs = conn.prepareStatement(overdraftSql);
+
+        // Set parameter to the new transactionId
+        overdraftPs.setInt(1, transactionId);
+
+        // Save the results from executing the query
+        ResultSet overdraftRs = overdraftPs.executeQuery();
+
+        // If there was a row returned, mark that it was an overdraft
+        boolean isOverdraft = overdraftRs.next();
+
+        overdraftRs.close();
+        overdraftPs.close();
+
+        return !isOverdraft;
+    }
 }
