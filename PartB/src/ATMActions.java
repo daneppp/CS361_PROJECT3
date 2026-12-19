@@ -37,10 +37,13 @@ public class ATMActions {
         return false;
     }
 
-    //
+    /**
+     * This method calls to get the balance from a given accountNum
+     * @return
+     * @throws SQLException
+     */
     public double balanceInquiry() throws SQLException {
-
-        return 0.0;
+        return db.getBalance(accountNum);
     }
 
     //needs to be formatted in a table using printf
@@ -52,9 +55,19 @@ public class ATMActions {
     //keep all values rounded to 2 decimal
     //System.out.printf("$%,.2f%n", balance);
 
+    /**
+     * This method takes an ammount and passes in the amount
+     * to be deposited.
+     * @param amount
+     * @return
+     * @throws SQLException
+     */
     public boolean deposit(double amount) throws SQLException {
-
-        return true;
+        // Return false if amout is less than or equal to 0
+        if (amount <= 0) {
+            return false;
+        }
+        return db.deposit(accountNum, amount);
     }
 
     public boolean cashWithdrawal(double amount ) throws SQLException {
@@ -62,8 +75,24 @@ public class ATMActions {
         return true;
     }
 
+    /**
+     * This method takes in a newPin and confirmedPin and validates they are equal, and
+     * that the new pin is a correct length before changing the pin to newPin.
+     * @param newPin
+     * @param confirmedPin
+     * @return
+     * @throws SQLException
+     */
     public boolean pinChange(String newPin, String confirmedPin) throws SQLException {
 
-        return true;
+        // Make sure both pins are equal
+        if (!newPin.equals(confirmedPin)) {
+            return false;
+        }
+        // Make sure newPin is 4 digits
+        if(newPin.length() != 4) {
+            return false;
+        }
+        return db.pinChange(accountNum, newPin);
     }
 }
