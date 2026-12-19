@@ -59,7 +59,7 @@ public class ATM {
     }
 
     /**
-     * Prints the display options, calls the designated action atm option/action method for each case
+     * Prints the display options, calls the designated atm option/action method for each case
      * @param atm
      * @param in
      * @throws SQLException
