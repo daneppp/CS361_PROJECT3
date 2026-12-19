@@ -44,7 +44,7 @@ DELIMITER ;
 
 -- trigger the OverdraftAttempt, log it
 -- INSERT INTO AccountTransaction (acc_num, description, amount)
--- VALUES (1, 'ATM WITHDRAWAL', -3000.00);
+-- VALUES (1, 'ATM WITHDRAWAL', -10000.00);
 
 
 /*
