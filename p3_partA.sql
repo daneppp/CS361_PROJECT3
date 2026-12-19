@@ -12,20 +12,39 @@ CREATE TRIGGER UpdateAccountOrOverdraft
     ON AccountTransaction
     FOR EACH ROW 
     BEGIN
-    
-    THEN 
-    IF (OLD.balance - amount > 0)
-    SET NEW.balance = OLD.balance - amount;
-    ELSE 
+    DECLARE current_balance DECIMAL(12,4);
+     
+    -- fetch the balance from the account
+    SELECT balance INTO current_balance
+    FROM Account 
+    WHERE acc_num = NEW.acc_num;
 
-    AFTER INSERT 
-    ON AccountTransaction
-    FOR EACH ROW 
-        SET description "Overdraft attempted";
-        SET transaction_timestamp = TIMESTAMP.NOW();
+    -- update succeeds, update the balance of the account
+    IF(current_balance + NEW.amount >= 0) THEN 
+
+    UPDATE Account 
+    SET balance = balance + NEW.amount
+    WHERE acc_num = NEW.acc_num;
+    
+    -- the update results in an overdraft; log the attempt 
+    ELSE 
+        INSERT INTO OverdraftAttempt(transaction_id, balance)
+        VALUES (NEW.transaction_id, current_balance);
     END IF;
     END //
 DELIMITER ; 
+
+-- successful withdrawal
+-- INSERT INTO AccountTransaction (acc_num, description, amount)
+-- VALUES (1, 'ATM WITHDRAWAL', -300.00);
+
+-- successful deposit
+-- INSERT INTO AccountTransaction (acc_num, description, amount)
+-- VALUES (1, 'ATM DEPOSIT', 3000.00);
+
+-- trigger the OverdraftAttempt, log it
+-- INSERT INTO AccountTransaction (acc_num, description, amount)
+-- VALUES (1, 'ATM WITHDRAWAL', -10000.00);
 
 
 /*
@@ -33,10 +52,13 @@ DELIMITER ;
 were not overdraft attempts.
 */
 DROP VIEW IF EXISTS SuccessfulTransaction;
-DELIMITER // 
-CREATE VIEW SuccessfulTransaction
 
-DELIMITER ;
+CREATE VIEW SuccessfulTransaction AS 
+SELECT transaction_id, acc_num, amount, transaction_timestamp, description
+FROM AccountTransaction
+WHERE transaction_id NOT IN (
+    SELECT transaction_id 
+    FROM OverdraftAttempt);
 
 /*
 3. (20 pts) Write a stored procedure called compound_interest that can be called daily to
@@ -53,7 +75,27 @@ worry about making it be called daily.)
 */
 DROP PROCEDURE IF EXISTS compound_interest;
 DELIMITER //
-CREATE PROCEDURE compound_interest 
+CREATE PROCEDURE compound_interest()
+BEGIN 
+
+    -- only get accounts that havent been inserted with updated interest yet
+    INSERT INTO AccruedInterest (acc_num, interest)
+    SELECT acc_num, 0
+    FROM Account
+    WHERE type = 'savings'
+    AND acc_num NOT IN (
+        SELECT acc_num
+        FROM AccruedInterest
+    );
+
+    -- update the interest using: the original interest, balance and new interest rate
+    UPDATE AccruedInterest AS AI
+    JOIN Account AS A USING (acc_num)
+    SET AI.interest = AI.interest + (A.balance + AI.interest) * (A.interest_rate / 100 / 365)
+    WHERE A.type = 'savings';
+
+END 
+//
 
 DELIMITER ;
 
@@ -67,7 +109,7 @@ account back to zero, starting over for the next month.
 */
 DROP PROCEDURE IF EXISTS pay_accrued_interest;
 DELIMITER //
-CREATE PROCEDURE pay_accrued_interest 
+CREATE PROCEDURE pay_accrued_interest
 BEGIN
 
     INSERT INTO AccountTransaction (acc_num, description, amount)

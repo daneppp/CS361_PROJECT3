@@ -28,7 +28,7 @@ public class ATM {
         } catch (SQLException e) {
             System.err.println("Failed to interact with the database: " + e.getMessage());
             System.err.println("sql state: " + e.getSQLState());
-            // lookup sql state errors if they occur
+            //lookup sql state errors if they occur
         }
     }
 

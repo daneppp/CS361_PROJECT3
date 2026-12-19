@@ -35,7 +35,7 @@ public class ATMDB implements AutoCloseable {
                     "JOIN BankCustomer USING (cust_name) " +
                     "WHERE acc_num = ? AND pin = ?";
 
-        // Assign previuos query to preparedStatement object
+        // Assign previous query to preparedStatement object
         PreparedStatement ps = conn.prepareStatement(sql);
 
         ps.setInt(1, accountNum);
