@@ -12,20 +12,30 @@ CREATE TRIGGER UpdateAccountOrOverdraft
     ON AccountTransaction
     FOR EACH ROW 
     BEGIN
-    
-    THEN 
-    IF (OLD.balance - amount > 0)
-    SET NEW.balance = OLD.balance - amount;
-    ELSE 
+    DECLARE current_balance DECIMAL(12,4);
+     
+    -- fetch the balance from the account
+    SELECT balance INTO current_balance
+    FROM Account 
+    WHERE acc_num = NEW.acc_num;
 
-    AFTER INSERT 
-    ON AccountTransaction
-    FOR EACH ROW 
-        SET description "Overdraft attempted";
-        SET transaction_timestamp = TIMESTAMP.NOW();
+    -- update succeeds, update the balance of the account
+    IF(current_balance + NEW.amount >= 0) THEN 
+
+    UPDATE Account 
+    SET balance = balance + NEW.amount
+    WHERE acc_num = NEW.acc_num;
+    
+    -- the update results in an overdraft; log the attempt 
+    ELSE 
+        INSERT INTO OverdraftAttempt(transaction_id, balance)
+        VALUES (NEW.transaction_id, current_balance);
     END IF;
     END //
 DELIMITER ; 
+
+-- INSERT INTO AccountTransaction (acc_num, description, amount)
+-- VALUES (1, 'ATM WITHDRAWAL', -300.00);
 
 
 /*
