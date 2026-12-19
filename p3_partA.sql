@@ -78,6 +78,25 @@ DELIMITER //
 CREATE PROCEDURE compound_interest()
 BEGIN 
 
+    -- only get accounts that havent been inserted with updated interest yet
+    INSERT INTO AccruedInterest (acc_num, interest)
+    SELECT acc_num, 0
+    FROM Account
+    WHERE type = 'savings'
+    AND acc_num NOT IN (
+        SELECT acc_num
+        FROM AccruedInterest
+    );
+
+    -- update the interest using: the original interest, balance and new interest rate
+    UPDATE AccruedInterest AS AI
+    JOIN Account AS A USING (acc_num)
+    SET AI.interest = AI.interest + (A.balance + AI.interest) * (A.interest_rate / 100 / 365)
+    WHERE A.type = 'savings';
+
+END 
+//
+
 DELIMITER ;
 
 
