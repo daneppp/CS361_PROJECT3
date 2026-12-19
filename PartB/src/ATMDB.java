@@ -1,10 +1,14 @@
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /*
  * Contributors: Dane P and Alex M
- * Description:
- * Known Bugs:
+ * Description: Handles the DriverConnection w/ user credentials for connecting to the db. 
+ *              Holds all methods that make contact to db w/ sql. Uses preparedStatements
+ *              as needed
+ * Known Bugs: N/A
  */
 
 public class ATMDB implements AutoCloseable {
@@ -30,10 +34,10 @@ public class ATMDB implements AutoCloseable {
     // Checks if the account number and pin belong to the same customer
     public boolean authenticate(int accountNum, String pin) throws SQLException {
 
-        // Join BankCustomer and Account to access the account number and pin 
+        // Join BankCustomer and Account to access the account number and pin
         String sql = "SELECT * FROM Account " +
-                    "JOIN BankCustomer USING (cust_name) " +
-                    "WHERE acc_num = ? AND pin = ?";
+                "JOIN BankCustomer USING (cust_name) " +
+                "WHERE acc_num = ? AND pin = ?";
 
         // Assign previuos query to preparedStatement object
         PreparedStatement ps = conn.prepareStatement(sql);
@@ -56,6 +60,7 @@ public class ATMDB implements AutoCloseable {
     /**
      * This method returns the balance for a given accountNum
      * if there is an associated account with that accountNum
+     * 
      * @param accountNum
      * @return
      * @throws SQLException
@@ -73,7 +78,7 @@ public class ATMDB implements AutoCloseable {
         ResultSet rs = ps.executeQuery();
 
         double balance = 0.0;
-        
+
         // If the result set contains any rows get the balance attribute
         if (rs.next()) {
             balance = rs.getDouble("balance");
@@ -86,9 +91,12 @@ public class ATMDB implements AutoCloseable {
     }
 
     /**
-     * This method gets passed in an accountNum and amount to be deposited into that account
-     * It prepares a query to insert this into the AccountTransaction and if any rows
+     * This method gets passed in an accountNum and amount to be deposited into that
+     * account
+     * It prepares a query to insert this into the AccountTransaction and if any
+     * rows
      * were updated it returns true.
+     * 
      * @param accountNum
      * @param amount
      * @return
@@ -99,7 +107,7 @@ public class ATMDB implements AutoCloseable {
         // For query we want to insert a new transaction into the AccountTransaction
         // with passed in values
         String sql = "INSERT INTO AccountTransaction (acc_num, description, amount) " +
-                        "VALUES (?, 'ATM DEPOSIT', ?)";
+                "VALUES (?, 'ATM DEPOSIT', ?)";
 
         PreparedStatement ps = conn.prepareStatement(sql);
 
@@ -112,18 +120,21 @@ public class ATMDB implements AutoCloseable {
         int rowsAffected = ps.executeUpdate();
 
         ps.close();
-        
+
         // Return true if atleast one row was updated
-        if(rowsAffected > 0) {
+        if (rowsAffected > 0) {
             return true;
         }
         return false;
     }
 
     /**
-     * This method gets passed in an accountNum and a newPin. It grabs the cust_name row
-     * associated with the given accountNum and gets the cust_name associated with that
+     * This method gets passed in an accountNum and a newPin. It grabs the cust_name
+     * row
+     * associated with the given accountNum and gets the cust_name associated with
+     * that
      * given acc_num
+     * 
      * @param accountNum
      * @param newPin
      * @return
@@ -132,9 +143,10 @@ public class ATMDB implements AutoCloseable {
     public boolean pinChange(int accountNum, String newPin) throws SQLException {
 
         // For query we want update a given row in the BankCustomer table
-        // where the customer matches the cust_name associated with the passed in accountNum
+        // where the customer matches the cust_name associated with the passed in
+        // accountNum
         String sql = "UPDATE BankCustomer SET pin = ? " +
-                        "WHERE cust_name = (SELECT cust_name FROM Account WHERE acc_num = ?)";
+                "WHERE cust_name = (SELECT cust_name FROM Account WHERE acc_num = ?)";
 
         PreparedStatement ps = conn.prepareStatement(sql);
 
@@ -151,15 +163,16 @@ public class ATMDB implements AutoCloseable {
 
         return rowsAffected > 0;
     }
-    
+
     /*
-    * inner class for Transaction: used by miniStatement in ATMActions
-    */
+     * inner class for Transaction: used by miniStatement in ATMActions
+     */
     public static class Transaction {
 
         private final LocalDateTime date;
         private final String description;
         private final double amount;
+        private double balanceAfter;
 
         public Transaction(LocalDateTime date, String description, double amount) {
             this.date = date;
@@ -178,5 +191,53 @@ public class ATMDB implements AutoCloseable {
         public double getAmount() {
             return amount;
         }
+
+        public double getBalanceAfter() {
+            return balanceAfter;
+        }
+
+        public void setBalanceAfter(double balanceAfter) {
+            this.balanceAfter = balanceAfter;
+        }
+    }
+
+    /**
+     * Fetches all of the Transactions for a given account
+     * 
+     * @param accountNum
+     * @return
+     * @throws SQLException
+     */
+    public List<Transaction> getTransactions(int accountNum) throws SQLException {
+
+        List<Transaction> transactions = new ArrayList<>();
+
+        // prepare the sql with an input for acc_num
+        String sql = "SELECT transaction_timestamp, description, amount " +
+                "FROM SuccessfulTransaction " +
+                "WHERE acc_num = ? " +
+                "AND transaction_timestamp >= NOW() - INTERVAL 30 DAY " +
+                "ORDER BY transaction_timestamp DESC, transaction_id DESC";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, accountNum);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    // create a new transaction w/ its timestamp, description, and amount
+                    Transaction transaction = new Transaction(
+                            rs.getTimestamp("transaction_timestamp").toLocalDateTime(),
+                            rs.getString("description"),
+                            rs.getDouble("amount"));
+
+                    transactions.add(transaction);
+                }
+            }
+        }
+
+        return transactions;
     }
 }

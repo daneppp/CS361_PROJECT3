@@ -13,8 +13,9 @@ ATMActions processes the calls and handles the logic for each atm action/option.
 Methods: userAuthenticated, balanceInquiry, miniStatement, deposit, cashWithdrawl, pinChange
 
 ATMDB holds the driver connection using the user's credentials, as well as any sql needed for method calls from ATMActions. We also have an inner class in it, Transaction, that gets used by miniStatement for ease of access when printing the table. 
-Methods: close, authenticate, 
-Methods in Inner Class, Transaction: getDate, getDescription, getAmount
+Methods/Helper Methods: close, authenticate, getBalance, deposit, pinChange, getTransactions
+
+Methods in Inner Class, Transaction: getDate, getDescription, getAmount, getBalanceAfer, setBalanceAfter
 
 
 
