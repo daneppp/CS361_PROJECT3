@@ -79,6 +79,7 @@ CREATE PROCEDURE compound_interest()
 BEGIN 
 
     -- only get accounts that havent been inserted with updated interest yet
+    -- AND initialize accounts with no accrued interest w/ 0
     INSERT INTO AccruedInterest (acc_num, interest)
     SELECT acc_num, 0
     FROM Account

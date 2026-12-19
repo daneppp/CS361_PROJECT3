@@ -5,13 +5,12 @@ import java.util.List;
  * Description: Handles the logic for the atm actions: 
                 userAuthenticated, balanceInquiry, miniStatement,
                 deposit, cashWithdrawl, pinChange
- * Known Bugs:
+ * Known Bugs: N/A
  */
-
 
 public class ATMActions {
 
-    //private and final because we need to restrict access and want it to be a constant
+    // private and final because we a constant with restricted access 
     private final ATMDB db;
     private int accountNum;
 
@@ -19,7 +18,7 @@ public class ATMActions {
     public ATMActions(ATMDB db) {
         this.db = db;
     }
-    
+
     public boolean userAuthenticated(String accountNum, String pin) throws SQLException {
 
         int number;
@@ -39,6 +38,7 @@ public class ATMActions {
 
     /**
      * This method calls to get the balance from a given accountNum
+     * 
      * @return
      * @throws SQLException
      */
@@ -46,18 +46,33 @@ public class ATMActions {
         return db.getBalance(accountNum);
     }
 
-    //needs to be formatted in a table using printf
+    /**
+     * Gets the balance for transactions for a given account. Returns the list of
+     * transactions to be displayed
+     * 
+     * @return
+     * @throws SQLException
+     */
     public List<ATMDB.Transaction> miniStatement() throws SQLException {
 
-        return List.of();
-    }
+        List<ATMDB.Transaction> transactions = db.getTransactions(accountNum);
 
-    //keep all values rounded to 2 decimal
-    //System.out.printf("$%,.2f%n", balance);
+        double curBalance = balanceInquiry();
+        for (ATMDB.Transaction transaction : transactions) {
+
+            // set the balance for the transaction and recalculate the curBalance
+            transaction.setBalanceAfter(curBalance);
+            curBalance -= transaction.getAmount();
+        }
+
+        return transactions;
+
+    }
 
     /**
      * This method takes an ammount and passes in the amount
      * to be deposited.
+     * 
      * @param amount
      * @return
      * @throws SQLException
@@ -87,8 +102,10 @@ public class ATMActions {
     }
 
     /**
-     * This method takes in a newPin and confirmedPin and validates they are equal, and
+     * This method takes in a newPin and confirmedPin and validates they are equal,
+     * and
      * that the new pin is a correct length before changing the pin to newPin.
+     * 
      * @param newPin
      * @param confirmedPin
      * @return
@@ -101,7 +118,7 @@ public class ATMActions {
             return false;
         }
         // Make sure newPin is 4 digits
-        if(newPin.length() != 4) {
+        if (newPin.length() != 4) {
             return false;
         }
         return db.pinChange(accountNum, newPin);
