@@ -35,7 +35,7 @@ public class ATMDB implements AutoCloseable {
                     "JOIN BankCustomer USING (cust_name) " +
                     "WHERE acc_num = ? AND pin = ?";
 
-        // Assign previous query to preparedStatement object
+        // Assign previuos query to preparedStatement object
         PreparedStatement ps = conn.prepareStatement(sql);
 
         ps.setInt(1, accountNum);
@@ -51,6 +51,104 @@ public class ATMDB implements AutoCloseable {
         ps.close();
 
         return authenticated;
+    }
+
+    /**
+     * This method returns the balance for a given accountNum
+     * if there is an associated account with that accountNum
+     * @param accountNum
+     * @return
+     * @throws SQLException
+     */
+    public double getBalance(int accountNum) throws SQLException {
+        // Create the needed query string
+        String sql = "SELECT balance FROM Account WHERE acc_num = ?";
+
+        PreparedStatement ps = conn.prepareStatement(sql);
+
+        // Set the paramater to the users account number
+        ps.setInt(1, accountNum);
+
+        // Save the result to a result set
+        ResultSet rs = ps.executeQuery();
+
+        double balance = 0.0;
+        
+        // If the result set contains any rows get the balance attribute
+        if (rs.next()) {
+            balance = rs.getDouble("balance");
+        }
+
+        rs.close();
+        ps.close();
+
+        return balance;
+    }
+
+    /**
+     * This method gets passed in an accountNum and amount to be deposited into that account
+     * It prepares a query to insert this into the AccountTransaction and if any rows
+     * were updated it returns true.
+     * @param accountNum
+     * @param amount
+     * @return
+     * @throws SQLException
+     */
+    public boolean deposit(int accountNum, double amount) throws SQLException {
+
+        // For query we want to insert a new transaction into the AccountTransaction
+        // with passed in values
+        String sql = "INSERT INTO AccountTransaction (acc_num, description, amount) " +
+                        "VALUES (?, 'ATM DEPOSIT', ?)";
+
+        PreparedStatement ps = conn.prepareStatement(sql);
+
+        // Assign first parameter to accountNum
+        ps.setInt(1, accountNum);
+        // Assign second parameter to amount
+        ps.setDouble(2, amount);
+
+        // Save the number of rows affected from the update
+        int rowsAffected = ps.executeUpdate();
+
+        ps.close();
+        
+        // Return true if atleast one row was updated
+        if(rowsAffected > 0) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * This method gets passed in an accountNum and a newPin. It grabs the cust_name row
+     * associated with the given 
+     * @param accountNum
+     * @param newPin
+     * @return
+     * @throws SQLException
+     */
+    public boolean pinChange(int accountNum, String newPin) throws SQLException {
+
+        // For query we want update a given row in the BankCustomer table
+        // where the customer matches the cust_name associated with the passed in accountNum
+        String sql = "UPDATE BankCustomer SET pin = ? " +
+                        "WHERE cust_name = (SELECT cust_name FROM Account WHERE acc_num = ?)";
+
+        PreparedStatement ps = conn.prepareStatement(sql);
+
+        // Assign first parameter to newPin
+        ps.setString(1, newPin);
+
+        // Assign second parameter to accountNum
+        ps.setInt(2, accountNum);
+
+        // Save the number of rows affected
+        int rowsAffected = ps.executeUpdate();
+
+        ps.close();
+
+        return rowsAffected > 0;
     }
     
     /*
