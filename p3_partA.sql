@@ -43,10 +43,12 @@ DELIMITER ;
 were not overdraft attempts.
 */
 DROP VIEW IF EXISTS SuccessfulTransaction;
-DELIMITER // 
-CREATE VIEW SuccessfulTransaction
-
-DELIMITER ;
+CREATE VIEW SuccessfulTransaction AS 
+SELECT transaction_id, acc_num, amount, transaction_timestamp, description
+FROM AccountTransaction
+WHERE transaction_id NOT IN (
+    SELECT transaction_id 
+    FROM OverdraftAttempt);
 
 /*
 3. (20 pts) Write a stored procedure called compound_interest that can be called daily to
